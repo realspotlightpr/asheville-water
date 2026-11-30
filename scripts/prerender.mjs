@@ -1,9 +1,21 @@
 import { serviceDecision, commercialGuideServiceLinks } from "./load-service-decision.mjs";
 import fs from "node:fs";
 import path from "node:path";
+import ts from "typescript";
 import { readSeoSiteData } from "./seo-site-data.mjs";
 import { cityProfiles, getCitySeo } from "./load-city-data.mjs";
 import { productCatalogSeo, getProductSeo } from "./load-product-seo.mjs";
+
+async function loadTs(relative) {
+  const source = fs.readFileSync(path.join(process.cwd(), relative), "utf8");
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
+  });
+  return import(`data:text/javascript;base64,${Buffer.from(outputText).toString("base64")}`);
+}
+
+const { consolidatedRedirects, isNoindexRankingPage, moneyPages, mediaFor } = await loadTs("src/data/seoBuildData.ts");
+const { articleGuides } = await loadTs("src/data/articles.ts");
 
 const root = process.cwd();
 const dist = path.join(root, "dist");
@@ -218,14 +230,22 @@ for (const [route, page] of Object.entries(routes)) {
   }
 }
 
-const articleSource = fs.readFileSync(path.join(root, "src/data/articles.ts"), "utf8");
-const articlePattern = /\{\s*slug:\s*"([^"]+)",\s*title:\s*"([^"]+)",\s*description:\s*"([^"]+)",\s*readTime:\s*"[^"]+",\s*answer:\s*"([^"]+)"/g;
-for (const [, slug, title, description, answer] of articleSource.matchAll(articlePattern)) {
-  routes[`/resources/${slug}`] = {
-    title,
-    description,
-    heading: title,
-    intro: answer,
+for (const guide of articleGuides) {
+  routes[`/resources/${guide.slug}`] = {
+    title: guide.title,
+    description: guide.description,
+    heading: guide.title,
+    intro: guide.answer,
+    dateModified: guide.dateModified,
+    kind: "article",
+    heroPlaceholder: guide.heroPlaceholder,
+    sections: guide.sections.map((section) => ({
+      heading: section.heading,
+      paragraphs: section.paragraphs,
+      bullets: section.bullets,
+      image: section.image,
+      placeholder: section.placeholder,
+    })),
   };
 }
 
@@ -270,7 +290,7 @@ const resourceTopicRoutes = {
     title: "All Water Treatment Guides | Asheville Water Specialists",
     description: "Browse the complete Asheville Water Specialists library covering water testing, filtration, softeners, reverse osmosis, private wells, installation, and maintenance.",
     heading: "Complete Water Guide Library",
-    intro: "Browse every published homeowner guide or begin with one of the focused water-education topic hubs.",
+    intro: "Browse the homeowner guides below, or begin with one of the focused water-education topic hubs.",
   },
 };
 Object.assign(routes, resourceTopicRoutes);
@@ -290,11 +310,13 @@ const consolidatedRankingRoutes = new Set([
   "/orange-brown-water-stains",
   "/questions-water-treatment-installer",
   "/point-entry-vs-point-use-treatment",
+  ...consolidatedRedirects.map((redirect) => `/${redirect.from.replace(/^\/+|\/+$/g, "")}`),
 ]);
 for (const file of fs.readdirSync(rankingContentDir).filter((name) => name.endsWith(".md"))) {
   const source = fs.readFileSync(path.join(rankingContentDir, file), "utf8").replaceAll("\r", "");
   const blocks = source.split(/(?=^## \d+\. )/m).filter((block) => /^## \d+\./.test(block));
   for (const block of blocks) {
+    const number = Number(block.match(/^## (\d+)\. /m)?.[1]);
     const draftTitle = block.match(/^## \d+\. (.+)$/m)?.[1]?.trim();
     const slug = block.match(/\*\*(?:URL|Slug):\*\*\s*`?([^`\s]+)`?/)?.[1]?.replace(/^\/+|\/+$/g, "");
     if (!draftTitle || !slug) continue;
@@ -319,7 +341,17 @@ for (const file of fs.readdirSync(rankingContentDir).filter((name) => name.endsW
           .filter((paragraph) => paragraph && paragraph !== "---"),
       }))
       .filter((section) => section.paragraphs.length);
-    routes[route] = { title, description, heading, intro: firstParagraph, sections };
+    const moneyPage = moneyPages.find((entry) => entry.href === `${route}/`);
+    routes[route] = {
+      title,
+      description,
+      heading,
+      intro: firstParagraph,
+      sections,
+      kind: moneyPage ? "service" : "guide",
+      serviceType: moneyPage?.serviceType,
+      noindex: isNoindexRankingPage(`${route}/`, number),
+    };
   }
 }
 
@@ -351,22 +383,98 @@ for (const [guidePath, link] of Object.entries(commercialGuideServiceLinks)) {
   page.sections.push({ heading: "Explore Our Services", paragraphs: [], links: [link] });
 }
 
-const filtrationLinkSources = ["/", "/service-areas/asheville", "/resources/well-water-testing-wnc"];
+const filtrationLinkSources = ["/resources/well-water-testing-wnc"];
 for (const route of filtrationLinkSources) {
   (routes[route].links ||= []).push({ href: filtration.path, label: "Whole-home water filtration in Asheville" });
 }
+for (const route of ["/", "/services", "/service-areas/asheville"]) {
+  routes[route].links = [...(routes[route].links || []), ...moneyPages.map((page) => ({ href: page.href, label: page.label }))];
+}
+for (const page of moneyPages) {
+  const route = page.href.replace(/\/$/, "");
+  if (!routes[route]) continue;
+  const others = moneyPages.filter((entry) => entry.href !== page.href).map((entry) => ({ href: entry.href, label: entry.label }));
+  routes[route].links = [...(routes[route].links || []), ...others];
+}
+routes["/services"].kind = "service";
+routes["/services"].serviceType = [
+  "Whole-home water filtration",
+  "Reverse osmosis drinking water",
+  "Private well water treatment",
+  "Water softener installation",
+  "Carbon filtration",
+  "City water treatment",
+];
+routes[filtrationRoute].kind = "service";
+routes[filtrationRoute].serviceType = "Whole-home water filtration";
+for (const [route, page] of Object.entries(routes)) {
+  const media = mediaFor(route);
+  if (!media) continue;
+  page.hero = media.hero;
+  page.figures = media.figures;
+}
+(routes["/resources/well-water-testing-wnc"].links ||= []).push(
+  { href: "/water-filtration-systems-asheville-nc/", label: "Water filtration systems in Asheville, NC" },
+  { href: "/well-water-treatment-asheville-nc/", label: "Well water treatment in Asheville and Western North Carolina" },
+);
 
 function escapeHtml(value) {
-  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+  return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+function renderPhoto(photo, eager) {
+  const loading = eager ? `loading="eager" fetchpriority="high"` : `loading="lazy"`;
+  return `<figure><img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.alt)}" width="${photo.width}" height="${photo.height}" ${loading} decoding="async" />${photo.caption ? `<figcaption>${escapeHtml(photo.caption)}</figcaption>` : ""}</figure>`;
+}
+
+function renderPhotoNeed(slot) {
+  return `<figure data-photo-needed="true"><p>Photo needed</p><p>${escapeHtml(slot.title)}</p><p>${escapeHtml(slot.note)}</p></figure>`;
+}
+
+function pageJsonLd(page, canonicalUrl) {
+  if (page.kind === "service") {
+    return {
+      "@context": "https://schema.org",
+      "@type": "Service",
+      name: page.heading,
+      description: page.description,
+      serviceType: page.serviceType,
+      url: canonicalUrl,
+      provider: {
+        "@type": "LocalBusiness",
+        "@id": "https://avlwaterspecialists.com/#business",
+        name: "Asheville Water Specialists",
+        url: "https://avlwaterspecialists.com/",
+        telephone: "+1-828-551-0885",
+      },
+      areaServed: "Asheville and Western North Carolina",
+    };
+  }
+  if (page.kind === "guide" || page.kind === "article") {
+    return {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      headline: page.heading,
+      description: page.description,
+      dateModified: page.dateModified || "2026-09-28",
+      author: { "@type": "Organization", name: "Asheville Water Specialists", url: "https://avlwaterspecialists.com/" },
+      publisher: { "@type": "Organization", name: "Asheville Water Specialists", url: "https://avlwaterspecialists.com/" },
+      mainEntityOfPage: canonicalUrl,
+    };
+  }
+  return null;
 }
 
 for (const [route, page] of Object.entries(routes)) {
   const canonicalPath = route === "/" ? "/" : `${route.replace(/\/$/, "")}/`;
   const canonicalUrl = `https://avlwaterspecialists.com${canonicalPath}`;
-  const staticSections = page.sections?.map((section) => `<section><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs.map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}${section.links ? `<ul>${section.links.map(({ href, label }) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join("")}</ul>` : ""}</section>`).join("") || "";
+  const staticSections = page.sections?.map((section) => `<section><h2>${escapeHtml(section.heading || "Overview")}</h2>${(section.paragraphs || []).map((paragraph) => `<p>${escapeHtml(paragraph)}</p>`).join("")}${section.bullets ? `<ul>${section.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("")}</ul>` : ""}${section.image ? renderPhoto(section.image, false) : ""}${section.placeholder ? renderPhotoNeed(section.placeholder) : ""}${section.links ? `<ul>${section.links.map(({ href, label }) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join("")}</ul>` : ""}</section>`).join("") || "";
   const staticLinks = page.links ? `<nav aria-label="Water treatment and consultation"><ul>${page.links.map(({ href, label }) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join("")}</ul></nav>` : "";
-  const staticBody = `<div id="root"><main><h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.intro)}</p>${staticSections}${staticLinks}<p>Asheville Water Specialists serves homeowners throughout Western North Carolina with water filtration, softening, reverse osmosis, and well-water treatment.</p></main></div>`;
-  const html = template
+  const heroHtml = page.hero ? renderPhoto(page.hero, true) : page.heroPlaceholder ? renderPhotoNeed(page.heroPlaceholder) : "";
+  const figureHtml = (page.figures || []).map((photo) => renderPhoto(photo, false)).join("");
+  const staticBody = `<div id="root"><main>${heroHtml}<h1>${escapeHtml(page.heading)}</h1><p>${escapeHtml(page.intro)}</p>${staticSections}${figureHtml}${staticLinks}<p>Asheville Water Specialists serves homeowners throughout Western North Carolina with water filtration, softening, reverse osmosis, and well-water treatment.</p></main></div>`;
+  const jsonLd = pageJsonLd(page, canonicalUrl);
+  let html = template
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(page.title)}</title>`)
     .replace(/<meta name="description" content="[^"]*" \/>/, `<meta name="description" content="${escapeHtml(page.description)}" />`)
     .replace(/<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${canonicalUrl}" />`)
@@ -374,6 +482,8 @@ for (const [route, page] of Object.entries(routes)) {
     .replace(/<meta property="og:description" content="[^"]*" \/>/, `<meta property="og:description" content="${escapeHtml(page.description)}" />`)
     .replace(/<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${canonicalUrl}" />`)
     .replace('<div id="root"></div>', staticBody);
+  if (page.noindex) html = html.replace(`<meta name="robots" content="index,follow,max-image-preview:large" />`, `<meta name="robots" content="noindex,follow" />`);
+  if (jsonLd) html = html.replace("</head>", `<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll("<", "\\u003c")}</script></head>`);
   const target = path.join(dist, route === "/" ? "" : route.slice(1));
   fs.mkdirSync(target, { recursive: true });
   fs.writeFileSync(path.join(target, "index.html"), html);
@@ -411,12 +521,24 @@ const updatedRoutes = new Set([
   ...Object.keys(resourceTopicRoutes),
 ]);
 const refreshedOn = "2026-10-04";
+const seoRefresh = new Set([
+  "/",
+  "/services",
+  "/service-areas/asheville",
+  "/water-filtration-systems-asheville-nc",
+  "/whole-home-water-filtration-asheville-nc",
+  "/well-water-treatment-asheville-nc",
+  "/resources/well-water-testing-wnc",
+]);
 const sitemapUrls = [...new Set(Object.keys(routes))]
+  .filter((route) => !routes[route].noindex)
   .sort((a, b) => a.localeCompare(b))
   .map((route) => {
     const priority = routePriorities[route] ?? (route.startsWith("/service-areas/") ? "0.8" : "0.7");
     const sitemapPath = route === "/" ? "/" : `${route.replace(/\/$/, "")}/`;
-    const lastModified = (route === "/badges" || route === filtrationRoute || filtrationLinkSources.includes(route)) ? "2026-11-25" : Object.hasOwn(novemberGuideLinks, route)
+    const lastModified = seoRefresh.has(route)
+      ? "2026-11-30"
+      : (route === "/badges" || route === filtrationRoute || filtrationLinkSources.includes(route)) ? "2026-11-25" : Object.hasOwn(novemberGuideLinks, route)
       ? "2026-11-25"
       : updatedRoutes.has(route) ? refreshedOn : defaultLastModified;
     return `  <url><loc>https://avlwaterspecialists.com${sitemapPath}</loc><lastmod>${lastModified}</lastmod><priority>${priority}</priority></url>`;

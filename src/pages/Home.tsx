@@ -12,6 +12,7 @@ import { HomeContact } from "../components/HomeContact";
 import { ProductSpotlight } from "../components/ProductSpotlight";
 import { SectionReveal } from "../components/ScrollMotion";
 import { WaterProblemPathway } from "../components/WaterProblemPathway";
+import { MoneyPageLinks } from "../components/MoneyPageLinks";
 
 export function Home() {
   return (
@@ -24,6 +25,7 @@ export function Home() {
       <Comparison />
       <SectionReveal><WaterSourceTabs /></SectionReveal>
       <SectionReveal><WaterProblemPathway /></SectionReveal>
+      <SectionReveal><MoneyPageLinks /></SectionReveal>
       <SectionReveal><WaterHealth /></SectionReveal>
       <SectionReveal><Features /></SectionReveal>
       <SectionReveal><Journey /></SectionReveal>

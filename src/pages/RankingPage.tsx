@@ -1,9 +1,12 @@
 import { commercialGuideServiceLinks } from "../data/serviceDecision";
 import { Link, useParams } from "react-router-dom";
 import { CtaBand } from "../components/CtaBand";
+import { MoneyPageLinks } from "../components/MoneyPageLinks";
+import { ContentPhoto, HeroPhoto } from "../components/PagePhotos";
 import { Seo } from "../components/Seo";
 import { newRankingPages } from "../data/rankingPages";
-import { siteUrl } from "../data/seo";
+import { isNoindexRankingPage, mediaFor, moneyPages } from "../data/seoBuildData";
+import { serviceSchema, siteUrl } from "../data/seo";
 import { NotFound } from "./NotFound";
 
 export function RankingPage() {
@@ -48,6 +51,7 @@ export function RankingPage() {
     .filter(
       (candidate) =>
         candidate.slug !== page.slug &&
+        !isNoindexRankingPage(candidate.slug, candidate.number) &&
         Math.abs(candidate.number - page.number) <= 3,
     )
     .slice(0, 3);
@@ -71,8 +75,13 @@ export function RankingPage() {
     ...(topicPath ? [topicPath] : []),
     ...(serviceLink ? [serviceLink.href] : []),
   ])];
+  const moneyPage = moneyPages.find((entry) => entry.href === page.slug);
+  const media = mediaFor(page.slug);
+  const noindex = isNoindexRankingPage(page.slug, page.number);
   const schema = [
-    {
+    moneyPage
+      ? serviceSchema({ name: page.title, description: page.description, serviceType: moneyPage.serviceType, path: page.slug })
+      : {
       "@context": "https://schema.org",
       "@type": "Article",
       headline: page.title,
@@ -118,8 +127,10 @@ export function RankingPage() {
         title={page.metaTitle}
         description={page.description}
         path={page.slug}
+        robots={noindex ? "noindex,follow" : undefined}
         schema={schema}
       />
+      {media?.hero && <HeroPhoto photo={media.hero} />}
       <header className="relative overflow-hidden bg-navy py-16 text-white sm:py-20">
         <div className="pointer-events-none absolute -right-32 -top-40 h-96 w-96 rounded-full bg-sky/25 blur-3xl" />
         <div className="relative mx-auto max-w-4xl px-4 sm:px-6">
@@ -193,6 +204,11 @@ export function RankingPage() {
               by a licensed North Carolina plumber.
             </p>
           </section>
+          {media && media.figures.length > 0 && (
+            <div className="mt-14 grid gap-6 md:grid-cols-3">
+              {media.figures.map((photo) => <ContentPhoto key={photo.src} photo={photo} />)}
+            </div>
+          )}
           {helpfulLinks.length > 0 && (
             <section className="mt-14 rounded-2xl border border-sky/20 bg-mist p-7">
               <h2 className="font-heading text-2xl font-bold text-navy">
@@ -259,6 +275,7 @@ export function RankingPage() {
           </div>
         </article>
       </main>
+      {moneyPage && <MoneyPageLinks omit={page.slug} heading="The other two service guides" />}
       <CtaBand
         heading="Get a Water Plan Built for Your Home"
         sub="Request your complimentary personalized water quality report—no in-home visit required to get started."

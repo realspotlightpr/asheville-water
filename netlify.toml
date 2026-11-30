@@ -9,6 +9,57 @@
   [headers.values]
     Link = "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\"; title=\"Asheville Water Specialists AI site index\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
 
+# Plain HTTP on both public hosts should land on the canonical HTTPS URL.
+# These rules are what the repo can control. Netlify's domain dashboard should
+# also keep "Force HTTPS" on; without a certificate the edge can still 500.
+[[redirects]]
+  from = "http://avlwaterspecialists.com/"
+  to = "https://avlwaterspecialists.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://avlwaterspecialists.com/*"
+  to = "https://avlwaterspecialists.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.avlwaterspecialists.com/"
+  to = "https://avlwaterspecialists.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.avlwaterspecialists.com/*"
+  to = "https://avlwaterspecialists.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://ashevillewaterspecialists.com/"
+  to = "https://avlwaterspecialists.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://ashevillewaterspecialists.com/*"
+  to = "https://avlwaterspecialists.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.ashevillewaterspecialists.com/"
+  to = "https://avlwaterspecialists.com/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.ashevillewaterspecialists.com/*"
+  to = "https://avlwaterspecialists.com/:splat"
+  status = 301
+  force = true
+
 # Keep the retired domain attached to this Netlify site so every legacy URL
 # transfers its authority to the matching path on the new primary domain.
 [[redirects]]
@@ -93,6 +144,127 @@
 [[redirects]]
   from = "/point-entry-vs-point-use-treatment/"
   to = "/point-of-entry-vs-point-of-use-water-treatment/"
+  status = 301
+  force = true
+
+# Near-duplicate guides consolidated onto the stronger, earlier page.
+[[redirects]]
+  from = "/well-water-testing-guide-wnc/"
+  to = "/resources/well-water-testing-wnc/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/municipal-tap-water-chlorine-taste/"
+  to = "/chlorine-taste-city-water/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/arsenic-testing-private-well/"
+  to = "/arsenic-testing-private-wells/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/apartment-water-filter-options/"
+  to = "/apartment-water-filtration-options/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/softener-bypass-valve-positions/"
+  to = "/water-softener-bypass-valve/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/water-treatment-before-selling/"
+  to = "/water-treatment-home-sale-inspection/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/well-water-after-heavy-rain/"
+  to = "/well-water-after-heavy-rain-flooding/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/well-water-during-drought/"
+  to = "/well-water-testing-drought/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/emergency-water-storage-home/"
+  to = "/emergency-drinking-water-storage/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/water-treatment-electrical-planning/"
+  to = "/water-treatment-electrical-requirements/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/fall-well-system-maintenance/"
+  to = "/fall-water-treatment-maintenance/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/power-outage-water-system/"
+  to = "/water-treatment-power-outage/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/after-boil-water-advisory/"
+  to = "/filters-after-boil-water-advisory/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/installation-water-softener-wnc/"
+  to = "/water-softener-installation-asheville-nc/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/installation-reverse-osmosis-wnc/"
+  to = "/reverse-osmosis-installation-asheville-nc/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/testing-pfas-wnc/"
+  to = "/resources/pfas-in-wnc-water/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/replacement-water-softener-wnc/"
+  to = "/water-softener-replacement/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/replacement-reverse-osmosis-wnc/"
+  to = "/reverse-osmosis-system-replacement/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/well-water-treatment-new-construction-wnc/"
+  to = "/new-construction-water-treatment/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/well-water-treatment-short-term-rental-wnc/"
+  to = "/short-term-rental-water-treatment/"
   status = 301
   force = true
 

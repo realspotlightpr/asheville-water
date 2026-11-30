@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { CtaBand } from "../components/CtaBand";
+import { ContentPhoto, PhotoPlaceholder } from "../components/PagePhotos";
 import { Seo } from "../components/Seo";
 import { siteUrl } from "../data/seo";
 import { articleGuides } from "../data/articles";
@@ -19,8 +20,12 @@ export function ResourceArticlePage() {
   if (!article) return <NotFound />;
 
   const path = `/resources/${article.slug}`;
-  const dateModified = article.slug === "pfas-in-wnc-water" ? "2026-10-04" : "2026-07-11";
-  const reviewedMonth = article.slug === "pfas-in-wnc-water" ? "October" : "July";
+  const dateModified = article.dateModified ?? (article.slug === "pfas-in-wnc-water" ? "2026-10-04" : "2026-07-11");
+  const reviewedMonth = article.dateModified
+    ? "November"
+    : article.slug === "pfas-in-wnc-water"
+      ? "October"
+      : "July";
   const related = article.related.map((relatedSlug) => articleGuides.find((guide) => guide.slug === relatedSlug)).filter(Boolean);
   const schema = [
     {
@@ -73,6 +78,7 @@ export function ResourceArticlePage() {
           </div>
         </div>
       </header>
+      {article.heroPlaceholder && <div className="bg-white"><div className="mx-auto max-w-4xl px-4 pt-10 sm:px-6"><PhotoPlaceholder slot={article.heroPlaceholder} /></div></div>}
 
       <main className="bg-white py-16 sm:py-20">
         <article className="mx-auto max-w-4xl px-4 sm:px-6">
@@ -122,6 +128,8 @@ export function ResourceArticlePage() {
                       {section.bullets.map((bullet) => <li key={bullet} className="flex gap-3 font-body text-sm leading-7 text-ink/70"><span className="text-specialist" aria-hidden="true">→</span>{bullet}</li>)}
                     </ul>
                   )}
+                  {section.image && <div className="mt-6"><ContentPhoto photo={section.image} /></div>}
+                  {section.placeholder && <PhotoPlaceholder slot={section.placeholder} />}
                 </div>
               </section>
             ))}
@@ -155,7 +163,16 @@ export function ResourceArticlePage() {
             </div>
           </section>
 
-          {article.slug === "well-water-testing-wnc" && <Link to="/whole-home-water-filtration-asheville-nc/" className="mt-8 inline-flex font-semibold text-specialist underline">Planning whole-home filtration in Asheville? Explore installation options.</Link>}
+          {article.slug === "well-water-testing-wnc" && (
+            <p className="mt-8 font-body text-base leading-8 text-ink/75">
+              When the report is in hand, the next page for a private well is{" "}
+              <Link to="/well-water-treatment-asheville-nc/" className="font-semibold text-specialist underline">well water treatment in Asheville and Western North Carolina</Link>.
+              If the job is the filter that serves the whole house, use{" "}
+              <Link to="/whole-home-water-filtration-asheville-nc/" className="font-semibold text-specialist underline">whole-home water filtration in Asheville</Link>.
+              To compare systems first, start with{" "}
+              <Link to="/water-filtration-systems-asheville-nc/" className="font-semibold text-specialist underline">water filtration systems in Asheville, NC</Link>.
+            </p>
+          )}
           <div className="mt-12"><Link to="/resources" className="font-body text-sm font-semibold text-specialist hover:underline">← All resources</Link></div>
         </article>
       </main>
