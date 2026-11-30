@@ -15,7 +15,7 @@ These are publication-ready writing packages pending owner fact review and produ
 **Primary query:** water filtration Asheville NC  
 **Schema:** `Service`, `FAQPage`, and sitewide `LocalBusiness` configured as a service-area business
 
-The right Asheville water filtration system depends on whether the home uses city water or a private well, what testing shows, peak household flow, plumbing conditions, and the result the homeowner wants. A filter should have a defined job; no single tank should be presented as the answer to every water concern.
+This is the comparison page for water filtration systems in Asheville, NC. Use the whole-home filtration page when the question is point-of-entry design, and the well-water treatment page when the home is on a private well. The right system depends on whether the home uses city water or a private well, what testing shows, peak household flow, plumbing conditions, and the result the homeowner wants. A filter should have a defined job; no single tank should be presented as the answer to every water concern.
 
 Asheville Water Specialists plans treatment around documented conditions such as sediment, chlorine taste or odor, hardness, iron, sulfur odor, low pH, or a drinking-water goal. The recommendation may include sediment control, carbon filtration, softening, condition-specific well treatment, or reverse osmosis at one tap.
 
@@ -124,7 +124,7 @@ Compare service flow, pressure loss, media volume, contact time, inlet limits, b
 **H1:** Well Water Treatment in Asheville and Western North Carolina
 **Primary query:** well water treatment Asheville
 
-Well water treatment should follow representative testing, source inspection, flow demand, and the exact condition being addressed. Western North Carolina geology, weather, well construction, plumbing, and nearby land use can make neighboring properties need very different solutions.
+This is the page for well water treatment in Asheville and Western North Carolina. The water filtration systems page compares options for city and well homes, and the whole-home page covers point-of-entry design. Treatment should follow representative testing, source inspection, flow demand, and the exact condition being addressed. Western North Carolina geology, weather, well construction, plumbing, and nearby land use can make neighboring properties need very different solutions.
 
 Common concerns include sediment, iron or manganese staining, sulfur-like odor, hardness, low pH, and microorganisms. Similar symptoms can have different causes. Treatment performance depends on concentration, pH, oxidation state, competing chemistry, temperature, flow rate, pressure, and equipment sizing.
 

@@ -87,7 +87,7 @@ export const resourceTopics: ResourceTopic[] = [
     links: [
       { path: "/resources/pfas-in-wnc-water/", title: "PFAS in Asheville Water", description: "Current Asheville results, EPA limits, private-well testing, and certified filters." },
       { path: "/resources/lead-pipes-older-homes/", title: "Lead in Older Western NC Homes", description: "Understand premise plumbing, sampling, exposure reduction, and certified filters." },
-      { path: "/arsenic-testing-private-well/", title: "Arsenic Testing for Private Wells", description: "Choose the correct laboratory analysis before selecting treatment." },
+      { path: "/arsenic-testing-private-wells/", title: "Arsenic Testing for Private Wells", description: "Choose the correct laboratory analysis before selecting treatment." },
       { path: "/nitrate-private-well-water/", title: "Nitrate Testing for Well Water", description: "Learn when nitrate testing matters and why boiling is not treatment." },
       { path: "/how-to-read-water-test-report/", title: "How to Read a Water-Test Report", description: "Interpret units, reporting limits, standards, and next steps." },
       { path: "/certified-water-testing-lab/", title: "Choosing a Certified Laboratory", description: "Match laboratory certification and method to the target analyte." },

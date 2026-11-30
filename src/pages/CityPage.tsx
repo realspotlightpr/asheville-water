@@ -6,6 +6,9 @@ import { business } from "../data/site";
 import { cityProfiles, getCitySeo } from "../data/cities";
 import { NotFound } from "./NotFound";
 import { siteUrl } from "../data/seo";
+import { MoneyPageLinks } from "../components/MoneyPageLinks";
+import { ContentPhoto, HeroPhoto } from "../components/PagePhotos";
+import { mediaFor } from "../data/seoBuildData";
 
 const serviceCards = [
   {
@@ -147,6 +150,8 @@ export function CityPage() {
               </div>
             </div>
 
+            <div className="space-y-6">
+            {city.slug === "asheville" && mediaFor("/service-areas/asheville/")?.hero && <HeroPhoto photo={mediaFor("/service-areas/asheville/")!.hero!} />}
             <aside className="rounded-3xl border border-white/15 bg-white/10 p-7 shadow-2xl backdrop-blur-md">
               <p className="font-body text-xs font-semibold uppercase tracking-[0.18em] text-sky">At a Glance</p>
               <dl className="mt-5 space-y-5">
@@ -156,6 +161,7 @@ export function CityPage() {
                 <div><dt className="font-body text-xs text-white/50">Installation</dt><dd className="mt-1 font-heading font-semibold">Licensed North Carolina plumber</dd></div>
               </dl>
             </aside>
+            </div>
           </div>
         </div>
       </section>
@@ -168,7 +174,11 @@ export function CityPage() {
             <p className="mt-5 font-body text-base leading-8 text-ink/70">{city.summary}</p>
             <p className="mt-5 font-body text-base leading-8 text-ink/70">{city.localContext}</p>
             <p className="mt-5 font-body text-base leading-8 text-ink/70">{city.homeownerNote}</p>
-            {city.slug === "asheville" && <Link to="/whole-home-water-filtration-asheville-nc/" className="mt-4 inline-flex font-semibold text-specialist underline">Explore whole-home water filtration in Asheville</Link>}
+            {city.slug === "asheville" && (
+              <div className="mt-8 grid gap-6">
+                {(mediaFor("/service-areas/asheville/")?.figures ?? []).map((photo) => <ContentPhoto key={photo.src} photo={photo} />)}
+              </div>
+            )}
             {city.slug === "hendersonville" && (
               <p className="mt-5 font-body text-base leading-8 text-ink/70">
                 Homeowners comparing hardness and scale solutions can review our detailed{" "}
@@ -259,6 +269,7 @@ export function CityPage() {
         </div>
       </section>
 
+      {city.slug === "asheville" && <MoneyPageLinks heading="Asheville service guides" />}
       <CtaBand heading={`Ready for Better Water in ${city.name}?`} sub={`Start with a free consultation for your ${city.name} home—no obligation and no high-pressure sales.`} />
     </>
   );

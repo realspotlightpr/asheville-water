@@ -5,6 +5,7 @@ type SeoProps = {
   title: string;
   description: string;
   path: string;
+  robots?: string;
   schema?: Record<string, unknown> | Record<string, unknown>[];
 };
 
@@ -18,7 +19,7 @@ function setMeta(selector: string, attribute: "name" | "property", key: string, 
   element.content = content;
 }
 
-export function Seo({ title, description, path, schema }: SeoProps) {
+export function Seo({ title, description, path, robots = "index,follow,max-image-preview:large", schema }: SeoProps) {
   useEffect(() => {
     const canonicalPath = path === "/" ? "/" : `/${path.replace(/^\/+|\/+$/g, "")}/`;
     const canonicalUrl = `${siteUrl}${canonicalPath}`;
@@ -33,7 +34,7 @@ export function Seo({ title, description, path, schema }: SeoProps) {
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", title);
     setMeta('meta[name="twitter:description"]', "name", "twitter:description", description);
     setMeta('meta[name="twitter:image"]', "name", "twitter:image", `${siteUrl}/assets/asheville-water-logo.png`);
-    setMeta('meta[name="robots"]', "name", "robots", "index,follow,max-image-preview:large");
+    setMeta('meta[name="robots"]', "name", "robots", robots);
 
     let canonical = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -54,7 +55,7 @@ export function Seo({ title, description, path, schema }: SeoProps) {
     }
 
     return () => document.getElementById(scriptId)?.remove();
-  }, [description, path, schema, title]);
+  }, [description, path, robots, schema, title]);
 
   return null;
 }

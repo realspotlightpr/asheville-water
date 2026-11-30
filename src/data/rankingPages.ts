@@ -1,3 +1,5 @@
+import { consolidatedRedirects } from "./seoBuildData";
+
 type RankingSection = { heading?: string; paragraphs: string[] };
 export type RankingPage = {
   number: number;
@@ -109,6 +111,7 @@ const consolidatedRankingSlugs = new Set([
   "/orange-brown-water-stains/",
   "/questions-water-treatment-installer/",
   "/point-entry-vs-point-use-treatment/",
+  ...consolidatedRedirects.map((redirect) => redirect.from),
 ]);
 
 export const rankingPages = Object.values(sourceFiles)

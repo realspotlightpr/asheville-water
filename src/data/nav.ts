@@ -33,6 +33,9 @@ export const navMenus: NavMenu[] = [
     label: "Services",
     to: "/services",
     items: [
+      { label: "Water Filtration Systems", to: "/water-filtration-systems-asheville-nc/" },
+      { label: "Whole-Home Filtration", to: "/whole-home-water-filtration-asheville-nc/" },
+      { label: "Well Water Treatment", to: "/well-water-treatment-asheville-nc/" },
       { label: "Whole-Home Water Filtration Services", to: "/services#whole-home-filtration" },
       { label: "Reverse Osmosis Drinking Water Systems", to: "/services#reverse-osmosis" },
       { label: "Well Water Treatment Systems", to: "/services#well-water-treatment" },

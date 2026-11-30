@@ -19,7 +19,10 @@ function load(file) {
     "react-router-dom": { Link: 'a', useParams: () => ({ slug }) },
     "../components/PageHeader": { PageHeader: noop }, "../components/CtaBand": { CtaBand: noop },
     "../components/Seo": { Seo: noop }, "../data/site": { business: {} },
-    "../data/seo": { organizationSchema: {}, siteUrl: 'https://avlwaterspecialists.com' },
+    "../data/seo": { organizationSchema: {}, siteUrl: 'https://avlwaterspecialists.com', serviceSchema: () => ({ "@type": "Service" }) },
+    "../data/seoBuildData": { moneyPages: [], mediaFor: () => undefined, isNoindexRankingPage: () => false },
+    "../components/PagePhotos": { HeroPhoto: noop, ContentPhoto: noop, PhotoPlaceholder: noop },
+    "../components/MoneyPageLinks": { MoneyPageLinks: noop },
     "../data/rankingPages": { newRankingPages: pages }, "./NotFound": { NotFound: noop },
   };
   const { outputText } = ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } });

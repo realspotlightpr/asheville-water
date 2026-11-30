@@ -2,6 +2,8 @@ export type ArticleSection = {
   heading: string;
   paragraphs: string[];
   bullets?: string[];
+  image?: { src: string; alt: string; width: number; height: number; caption?: string };
+  placeholder?: { title: string; note: string };
 };
 
 export type ArticleFaq = { question: string; answer: string };
@@ -18,6 +20,8 @@ export type ArticleGuide = {
   faqs: ArticleFaq[];
   sources: ArticleSource[];
   related: string[];
+  heroPlaceholder?: { title: string; note: string };
+  dateModified?: string;
 };
 
 export const articleGuides: ArticleGuide[] = [
@@ -208,25 +212,124 @@ export const articleGuides: ArticleGuide[] = [
   {
     slug: "well-water-testing-wnc",
     title: "Well Water Testing in Western NC: What to Test and When",
-    description: "A practical Western North Carolina private-well testing checklist covering annual bacteria, nitrate, TDS and pH tests plus iron, sulfur, metals, and local risk factors.",
-    readTime: "10 min read",
-    answer: "CDC recommends testing private-well water at least annually for total coliform bacteria, nitrates, total dissolved solids, and pH, using a state-certified laboratory. Western NC owners should also discuss geology, flooding, septic systems, land use, and observed staining or odor with the county health department.",
-    takeaways: ["Private wells are not routinely regulated or monitored like public water systems.", "Test at least annually and after flooding, repairs, or a change in taste, color, or smell.", "Use a state-certified laboratory and follow sampling instructions exactly.", "Treat the laboratory result—not an odor or sales demonstration."],
+    description: "What to test in a Western North Carolina private well, how often, how an in-home visit differs from a certified lab, and what bacteria, nitrate, iron, pH, arsenic, radon, and uranium results mean.",
+    readTime: "14 min read",
+    dateModified: "2026-11-30",
+    heroPlaceholder: {
+      title: "In-home sample at the tap",
+      note: "Photo needed: a real Asheville-area kitchen or utility sink with a certified-lab sample bottle in frame. No storefront, no stock photo, and no implied laboratory certification we do not hold.",
+    },
+    answer: "Private-well owners in Western North Carolina are responsible for testing. CDC and EPA say to test at least once a year for total coliform bacteria, nitrate, total dissolved solids, and pH, using a state-certified laboratory. Iron, manganese, hardness, arsenic, radon, and uranium are separate questions that depend on the well, the geology, and what you are trying to decide.",
+    takeaways: [
+      "Public-water rules do not monitor a private well after it is built. The owner does.",
+      "Test coliform bacteria, nitrate, total dissolved solids, and pH at least once a year, and sooner after a flood, a repair, or a change in the water.",
+      "A field reading can help plan equipment. Bacteria, nitrate, arsenic, uranium, and radon still need a certified laboratory.",
+      "Boiling does not remove nitrate, arsenic, or metals, and it can concentrate nitrate as water evaporates.",
+      "Orange stains and a rotten-egg smell are clues, not a diagnosis. Measure the water before choosing tanks.",
+    ],
     sections: [
-      { heading: "The annual core panel", paragraphs: ["CDC’s baseline annual list is total coliform bacteria, nitrate, total dissolved solids, and pH. Coliforms and chemistry indicators help reveal whether the well may be vulnerable or whether additional investigation is needed.", "Ask the county environmental health department about contaminants of local concern and certified laboratories. Testing should also reflect nearby septic systems, agriculture, fuel storage, industrial activity, mining history, and natural geology." ], bullets: ["Total coliform bacteria and E. coli when indicated", "Nitrate", "pH", "Total dissolved solids", "Locally relevant chemicals or metals"] },
-      { heading: "Western NC treatment-planning tests", paragraphs: ["Water-treatment design often needs measurements beyond a health screening. Hardness, iron, manganese, sediment, alkalinity, and sulfur-related conditions affect equipment selection, order, and sizing.", "A rotten-egg odor does not identify one cause by itself. Staining color is also not a complete test. Laboratory and onsite measurements should be interpreted together." ] },
-      { heading: "When to test more often", paragraphs: ["Test after flooding, well repair, pump work, land disturbance, or a noticeable change in water. CDC also recommends testing when someone becomes pregnant or a child begins living in the home.", "Mountain storms and runoff can expose well or casing vulnerabilities. If contamination is suspected, use a safe alternate drinking source and contact the health department while results are pending." ] },
-      { heading: "Turn results into a treatment train", paragraphs: ["Treatment order matters. Sediment may need removal before oxidation; iron and sulfur treatment may come before softening; disinfection may require pretreatment for clarity; and drinking-water RO is typically a separate point-of-use step.", "Retest after treatment to verify performance. A system that changes appearance but does not address the measured parameter is not a validated solution." ] },
+      {
+        heading: "What a Western North Carolina well test is for",
+        paragraphs: [
+          "Most homes on city water can start with the utility’s current water-quality report. A private well is different. EPA’s drinking-water rules apply to public systems, not to a well that serves one house. Nobody from the utility samples it on a schedule. County environmental health staff can help you find a certified laboratory and explain a result, and the sampling is still yours to arrange.",
+          "Western North Carolina wells are commonly drilled into fractured bedrock: granite, gneiss, and similar crystalline rock in the Blue Ridge. That geology is why radon and, less often, uranium show up in state groundwater studies, and why pH and alkalinity are worth measuring. It is not a reason to assume every well has the same problem. Two wells on the same ridge can test differently.",
+          "Use the test to answer a specific question. Safety of the water you drink is one question. Stains, odor, scale, and which equipment belongs in the basement are another. A single “complete” package that is not aimed at either question wastes the sample.",
+        ],
+      },
+      {
+        heading: "Bacteria: total coliform and E. coli",
+        paragraphs: [
+          "CDC lists total coliform bacteria as a yearly test because coliforms are easier to find than every germ that could make someone sick. A total-coliform result is an indicator. It means the well or the plumbing may be letting in surface water, soil, or waste. It does not, by itself, name the illness risk.",
+          "If the lab reports E. coli or fecal coliform, treat that as a reason to stop drinking the water until the county health department tells you otherwise. Use a known safe source for drinking and cooking while you sort out the well cap, casing, grading, nearby septic system, or a recent repair. An indicator test does not tell you whether a dangerous strain of E. coli is present. Ask the health department if a follow-up test is warranted.",
+          "Bacteria samples are easy to ruin. Use the bottle the lab sends, do not rinse it, do not touch the inside of the cap, and get it to the lab inside the holding time they print on the form. A swivel aerator, a hose bib that sits in a puddle, or a leaky sample collected the day after shock chlorination can all mislead you.",
+        ],
+      },
+      {
+        heading: "Nitrate",
+        paragraphs: [
+          "Nitrate is on the annual list because it has a health standard and no taste. EPA’s drinking-water limit for nitrate is 10 milligrams per liter as nitrogen. Infants who drink formula mixed with high-nitrate water are the group EPA and health departments emphasize. Pregnant people are another reason to test sooner rather than waiting for the yearly date.",
+          "Septic systems, livestock, and fertilizer are the usual sources, including on mountain lots where the well and the drain field share a slope. Nitrate dissolves. A sediment filter does not remove it, and boiling is the wrong response: as water steams off, the nitrate that stays behind becomes more concentrated. If a result is over the limit, use another source for drinking and cooking and ask the county what to do next. Reverse osmosis is one point-of-use option that can carry a certified nitrate-reduction claim. Confirm the claim on the exact model. Do not assume a whole-home carbon tank does this job.",
+        ],
+      },
+      {
+        heading: "Iron, manganese, hardness, and pH",
+        paragraphs: [
+          "These four decide equipment more often than they decide whether the water is legal to drink. EPA secondary standards, which are advisory guidelines for taste, color, and staining, are 0.3 milligrams per liter for iron, 0.05 milligrams per liter for manganese, and a pH range of 6.5 to 8.5. Total dissolved solids has a secondary level of 500 milligrams per liter. Hardness has no federal health limit. It is calcium and magnesium, reported as milligrams per liter or grains per gallon, and a softener cannot be sized without the number.",
+          "Orange or brown staining often comes with iron. Black or dark staining can come with manganese. A rotten-egg smell can be hydrogen sulfide, a water heater, or bacteria, and the hot-versus-cold pattern matters. None of those clues replaces a measurement, and dissolved iron behaves differently from iron that has already turned into particles. The form changes which filter, oxidizer, or softener is even a candidate.",
+          "Low pH and low alkalinity show up in crystalline-rock groundwater because the water has little mineral buffering. In a North Carolina Division of Water Resources study of private wells in selected mountain counties, the median pH was 6.2 and median alkalinity was 29 milligrams per liter. The same study’s median iron and manganese were low, below 0.05 and 0.01 milligrams per liter. That is a study of the wells they sampled, not a promise about your well. It is a reason to measure pH, alkalinity, iron, and manganese at the house instead of buying a neutralizer or an iron filter from a stain chart.",
+        ],
+      },
+      {
+        heading: "Arsenic",
+        paragraphs: [
+          "Arsenic has no taste, smell, or color. EPA’s drinking-water limit is 0.010 milligrams per liter (10 parts per billion). North Carolina health guidance treats it as a private-well test to ask about, because it occurs naturally in some groundwater in the state.",
+          "A 2007 North Carolina groundwater study that included wells in Buncombe, Henderson, Transylvania, and other western counties did not find arsenic above its 5-microgram-per-liter detection limit in that set of samples. That result is useful context. It is not a clearance for an untested well. Ask the county environmental health office or the laboratory whether your location and well depth belong on an arsenic panel, and use their bottle and method.",
+        ],
+      },
+      {
+        heading: "Radon and uranium, where the geology makes them relevant",
+        paragraphs: [
+          "Radon and uranium are the tests that are specifically tied to the granitic and gneissic rock under much of the North Carolina mountains. There is no final federal drinking-water limit for radon. EPA has proposed limits and has not adopted them. The exposure EPA emphasizes from well water is radon gas released into indoor air during showers and other water use. The indoor-air action level people actually use is 4 picocuries per liter of air. Test the air. If that result is high, or the well is in granite or gneiss, ask a certified lab about a water-radon sample.",
+          "North Carolina’s Division of Water Resources has published well studies from this region. In a 2007 report covering 87 private wells in selected western counties, radon-222 ranged from 140 to 16,900 picocuries per liter, with a median of 1,560. The report ties the higher results to younger granitic rocks, including formations such as Henderson Gneiss. A 2005 study of wells in Buncombe, Henderson, and Transylvania counties found the same pattern. Those are the wells in the studies, not a census of every well in the service area.",
+          "Uranium does have a federal limit: 30 micrograms per liter. In those same state studies it was above that limit in a small share of the sampled wells, about 2 percent in the 2007 set and about 2 to 3 percent in the three-county 2005 set, and it was associated with granitic rock. Most sampled wells were under the limit. The only way to know about yours is a laboratory metals or radiological test. A carbon filter or a softener should not be described as uranium treatment unless that exact model has a certified claim for it.",
+        ],
+      },
+      {
+        heading: "When to test, and how often",
+        paragraphs: [
+          "CDC and EPA both say to test a private well at least once a year for total coliform bacteria, nitrate, total dissolved solids, and pH. Do it sooner when the water’s taste, smell, or color changes; after a flood or heavy surface-water influence; after you repair or replace the pump, the cap, or other well parts; and when someone in the house is pregnant or an infant is drinking formula mixed with the water.",
+          "Add iron, manganese, hardness, alkalinity, and pH together when you are choosing or checking treatment equipment. Ask the county which metals, including arsenic and uranium, fit the property, especially at purchase, after a new well is drilled, or when land use nearby changes. Repeat a radon-in-water test when an indoor-air test is elevated or when you are deciding on aeration or another radon-specific step.",
+          "A new well’s construction sample is not a lifetime clearance. Keep the report, note what it included, and start the yearly cycle from there.",
+        ],
+        bullets: [
+          "Every year: total coliform, nitrate, total dissolved solids, and pH.",
+          "Right away: flood, well or pump work, or a new taste, odor, or color.",
+          "Before buying equipment: iron, manganese, hardness, alkalinity, and the form of any iron.",
+          "Ask the county: arsenic, uranium, and radon in water, based on the well and the rock.",
+        ],
+      },
+      {
+        heading: "How in-home testing works",
+        paragraphs: [
+          "Asheville Water Specialists is a service-area company. There is no storefront to drop a sample off. A consultation can start from a laboratory report you already have, without a visit. When a visit is the useful next step, it happens at the house.",
+          "On a visit we look at the things a mail-in number cannot see: the wellhead and whether surface water drains toward it, the pressure tank, staining on fixtures, and whether a smell or a color shows up on hot water, cold water, or both. Screening measurements such as pH, hardness, iron, and total dissolved solids can be taken at the house. Those readings are for planning. They are not a certified bacteria, nitrate, arsenic, uranium, or radon result.",
+          "Health-related samples use the laboratory’s containers and the laboratory’s instructions, then go to a state-certified lab. We do not operate that laboratory. After the results are back, the consultation is a written explanation of what each number supports and what it does not. If you want equipment, a licensed North Carolina plumber does the installation. You can reach us at (828) 551-0885.",
+        ],
+        placeholder: {
+          title: "Field check at a well visit",
+          note: "Photo needed: a real in-home visit showing pH, hardness, or iron screening beside the pressure tank or wellhead. Use a photo from an actual job, with the homeowner’s permission. Do not stage a stock scene or add a certification mark.",
+        },
+      },
+      {
+        heading: "What the results mean for treatment",
+        paragraphs: [
+          "Read the unit, the detection limit, and whether the comparison value is a health standard or an aesthetic guideline. A non-detect means the lab did not find that substance above its reporting limit. It does not mean the water is free of everything else.",
+          "Order matters when you do treat. Sediment often comes off first so it does not clog the next stage. Iron and sulfur treatment, if the test supports it, usually belongs before a softener. Low pH may need neutralization before some media will work. Ultraviolet disinfection needs clear water and a follow-up bacteria test; it does not remove nitrate, arsenic, or radon gas. Reverse osmosis is usually one drinking-water tap, not the whole house.",
+          "Retest the measurement that justified the equipment after it is installed. A system that makes the water look clearer but misses the number you were trying to change is not finished. If a health-related result is over the limit, call the county health department before you shop for a tank.",
+        ],
+        image: {
+          src: "/gallery/well-water-softener-sediment-filter.webp",
+          alt: "Black well-water softener and brine cabinet with a blue sediment filter, installed on a block wall next to a pressure tank",
+          width: 1157,
+          height: 1800,
+          caption: "Sediment filtration and a softener come after a test, not before one. This basement install is the kind of equipment a hardness and iron result can justify.",
+        },
+      },
     ],
     faqs: [
-      { question: "Who regulates private wells in North Carolina?", answer: "EPA public-water rules do not apply to privately owned wells. Well owners are responsible for ongoing water quality, with county and state agencies providing permitting, laboratory, and health guidance." },
-      { question: "Can a home test kit replace a laboratory?", answer: "Screening kits can be useful for some parameters, but health decisions and treatment design should use the appropriate state-certified laboratory method." },
-      { question: "Should I test after heavy rain or flooding?", answer: "Yes when flooding, damage, or surface-water intrusion may have affected the well. Follow county guidance for disinfection, sampling timing, and safe water use." },
-      { question: "What causes orange stains or rotten-egg odor?", answer: "Orange staining often suggests iron, while sulfur odors can have multiple causes. Test before selecting treatment because iron form, manganese, bacteria, water-heater conditions, and hydrogen sulfide require different responses." },
+      { question: "Who regulates private wells in North Carolina?", answer: "EPA public-water rules do not apply to a privately owned well. The owner is responsible for ongoing testing. County environmental health offices and the state handle well construction permits, certified laboratories, and help interpreting a result." },
+      { question: "Can a home test kit replace a laboratory?", answer: "A field reading or a screening kit can be useful for pH, hardness, or iron when you are planning equipment. Bacteria, nitrate, arsenic, uranium, and radon decisions should use a state-certified laboratory and that lab’s sampling instructions." },
+      { question: "Should I test after heavy rain or flooding?", answer: "Yes, if floodwater, surface runoff, or a damaged wellhead may have reached the well. Use a safe drinking-water source until you have a bacteria result and any instructions the county gives you. Do not boil the water to deal with nitrate." },
+      { question: "Does Asheville Water Specialists run a certified lab?", answer: "No. In-home screening and a review of your results are part of the consultation. Samples for health-related contaminants go to a state-certified laboratory." },
+      { question: "What causes orange stains or a rotten-egg odor?", answer: "Orange staining often suggests iron, and dark staining can suggest manganese. A rotten-egg odor can be hydrogen sulfide, a water heater, or bacteria. Test before choosing treatment, because the form of the iron and whether the smell is only in the hot water change the answer." },
     ],
     sources: [
       { label: "CDC: Guidelines for Testing Well Water", url: "https://www.cdc.gov/drinking-water/safety/guidelines-for-testing-well-water.html" },
-      { label: "EPA: Protect Your Home’s Water", url: "https://www.epa.gov/privatewells" },
+      { label: "EPA: Protect Your Home’s Water", url: "https://www.epa.gov/privatewells/protect-your-homes-water" },
+      { label: "EPA: National Primary Drinking Water Regulations", url: "https://www.epa.gov/ground-water-and-drinking-water/national-primary-drinking-water-regulations" },
+      { label: "EPA: Secondary Drinking Water Standards", url: "https://www.epa.gov/sdwa/secondary-drinking-water-standards-guidance-nuisance-chemicals" },
+      { label: "EPA: Radon", url: "https://www.epa.gov/radon" },
+      { label: "NC Division of Water Resources: radon and radionuclides in western wells, 2007", url: "https://www.ncwater.org/Reports_and_Publications/GWMS_Reports/Quality/Radon-222_and_Other_Naturally-Occurring_Radionuclides_in_Private_Drinking_Water_Wells_and_Radon_in_Indoor_Air_in_Selected_Counties_in_Western_North_Carolina,_2007.pdf" },
     ],
     related: ["pfas-in-wnc-water", "lead-pipes-older-homes", "salt-vs-salt-free"],
   },

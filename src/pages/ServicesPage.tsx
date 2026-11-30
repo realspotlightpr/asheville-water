@@ -2,9 +2,12 @@ import { serviceDecision } from "../data/serviceDecision";
 import { Link } from "react-router-dom";
 import { PageHeader } from "../components/PageHeader";
 import { CtaBand } from "../components/CtaBand";
+import { MoneyPageLinks } from "../components/MoneyPageLinks";
+import { ContentPhoto, HeroPhoto } from "../components/PagePhotos";
 import { Seo } from "../components/Seo";
 import { business } from "../data/site";
-import { organizationSchema, siteUrl } from "../data/seo";
+import { mediaFor } from "../data/seoBuildData";
+import { serviceSchema } from "../data/seo";
 
 const services = [
   {
@@ -14,6 +17,7 @@ const services = [
     body: "Custom filtration for city or well water, selected around your water test, household demand, plumbing, and concerns such as chlorine, sediment, odors, or unwanted tastes.",
     outcomes: ["Cleaner water at every tap", "Treatment sized for your household", "Professional installation and startup"],
     guidePath: "/whole-home-water-filtration-asheville-nc/",
+    guideLabel: "Whole-home water filtration in Asheville",
   },
   {
     id: "reverse-osmosis",
@@ -22,6 +26,7 @@ const services = [
     body: "Professionally installed under-sink reverse osmosis systems provide cleaner, better-tasting water for drinking, cooking, coffee, and ice without relying on bottled water.",
     outcomes: ["High-quality drinking water", "Compact under-sink installation", "Clear filter-maintenance guidance"],
     guidePath: "/reverse-osmosis-installation-asheville-nc/",
+    guideLabel: "Reverse osmosis installation in Asheville",
   },
   {
     id: "well-water-treatment",
@@ -30,6 +35,7 @@ const services = [
     body: "Private-well treatment planned around testing and site conditions, including solutions for iron staining, sulfur odor, manganese, sediment, hardness, acidity, and microbial concerns.",
     outcomes: ["Treatment based on test results", "Solutions for common WNC well issues", "Proper flow-rate and equipment sizing"],
     guidePath: "/well-water-treatment-asheville-nc/",
+    guideLabel: "Well water treatment in Asheville and Western North Carolina",
   },
   {
     id: "water-softeners",
@@ -38,6 +44,7 @@ const services = [
     body: "Right-sized water softeners reduce hardness minerals that create scale, soap residue, spotting, and buildup in fixtures, plumbing, water heaters, and household appliances.",
     outcomes: ["Less scale and spotting", "Better soap and detergent performance", "Protection for plumbing and appliances"],
     guidePath: "/water-softener-installation-asheville-nc/",
+    guideLabel: "Water softener installation in Asheville",
   },
   {
     id: "carbon-filtration",
@@ -46,6 +53,7 @@ const services = [
     body: "Whole-home activated-carbon filtration reduces chlorine and many taste or odor concerns in municipal water, improving water used for bathing, washing, drinking, and cooking.",
     outcomes: ["Reduced chlorine taste and odor", "Improved water throughout the home", "Low-maintenance treatment options"],
     guidePath: "/whole-home-water-filtration-asheville-nc/",
+    guideLabel: "Whole-home carbon filtration for city water",
   },
   {
     id: "city-water-treatment",
@@ -54,6 +62,7 @@ const services = [
     body: "Targeted filtration and softening for Asheville-area municipal water, designed around your home’s hardness, chlorine exposure, plumbing, family size, and water-quality priorities.",
     outcomes: ["Options for chlorine and hardness", "No one-size-fits-all packages", "Straightforward system recommendations"],
     guidePath: "/water-filtration-systems-asheville-nc/",
+    guideLabel: "Water filtration systems in Asheville, NC",
   },
 ];
 
@@ -80,21 +89,12 @@ const faqs = [
   },
 ];
 
-const serviceSchema = {
-  "@context": "https://schema.org",
-  "@type": "Service",
+const servicesJsonLd = serviceSchema({
   name: "Residential Water Filtration and Treatment Services",
-  url: `${siteUrl}/services`,
-  provider: {
-    "@type": "LocalBusiness",
-    name: business.name,
-    telephone: "+1-828-551-0885",
-    url: siteUrl,
-  },
-  areaServed: organizationSchema.areaServed,
+  path: "/services",
   serviceType: services.map((service) => service.title),
   description: "Whole-home water filtration, water softener, reverse osmosis, well-water treatment, carbon filtration, and city-water treatment services in Asheville and Western North Carolina.",
-};
+});
 
 const faqSchema = {
   "@context": "https://schema.org",
@@ -113,13 +113,14 @@ export function ServicesPage() {
         title="Water Filtration Services in Asheville, NC | Asheville Water Specialists"
         description="Whole-home filtration, water softeners, reverse osmosis, carbon filtration, and well-water treatment in Asheville and Western NC. Book a free consultation."
         path="/services"
-        schema={[serviceSchema, faqSchema]}
+        schema={[servicesJsonLd, faqSchema]}
       />
       <PageHeader
         eyebrow="Water Treatment Services"
         title="Water Filtration & Treatment Services in Asheville, NC"
         subtitle="Get cleaner, better-tasting water with a system selected for your water source, household, and goals—not a one-size-fits-all sales package."
       />
+      {mediaFor("/services/")?.hero && <HeroPhoto photo={mediaFor("/services/")!.hero!} />}
 
       <section className="border-b border-mist bg-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center">
@@ -141,6 +142,8 @@ export function ServicesPage() {
           </div>
         </div>
       </section>
+
+      <MoneyPageLinks heading="Start with the guide that matches the job" />
 
       <section className="bg-white py-12">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -168,7 +171,7 @@ export function ServicesPage() {
                   ))}
                 </ul>
                 <Link to={service.guidePath} className="mt-6 inline-flex font-body text-sm font-semibold text-specialist hover:underline">
-                  Read the detailed service guide →
+                  {service.guideLabel} →
                 </Link>
                 <br />
                 <Link to="/contact" className="mt-7 inline-flex rounded-full bg-navy px-5 py-2.5 font-body text-sm font-bold text-white transition hover:bg-specialist">
@@ -177,6 +180,12 @@ export function ServicesPage() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section className="bg-white py-16">
+        <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 md:grid-cols-3">
+          {(mediaFor("/services/")?.figures ?? []).map((photo) => <ContentPhoto key={photo.src} photo={photo} />)}
         </div>
       </section>
 
