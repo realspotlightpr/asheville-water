@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { Seo } from "../components/Seo";
+import customerStories from "../data/customerStories.json";
 import { newRankingPages } from "../data/rankingPages";
 
 export function ResourceLibraryPage() {
@@ -20,6 +21,21 @@ export function ResourceLibraryPage() {
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        {customerStories.length > 0 && (
+          <section className="mb-14" aria-labelledby="customer-perspectives">
+            <h2 id="customer-perspectives" className="border-b border-mist pb-3 font-heading text-3xl font-bold text-navy">Customer perspectives</h2>
+            <p className="mt-4 max-w-3xl font-body leading-7 text-ink/65">Real homeowner feedback and helpful questions to consider when planning water treatment.</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {customerStories.map((story) => (
+                <Link key={story.slug} to={`/resources/customer-stories/${story.slug}/`} className="rounded-2xl border border-mist bg-white p-5 transition hover:border-sky/40 hover:shadow-md">
+                  <h3 className="font-heading text-lg font-bold text-navy">{story.heading}</h3>
+                  <p className="mt-2 font-body text-sm leading-6 text-ink/65">{story.description}</p>
+                  <span className="mt-4 block font-body text-sm font-semibold text-specialist">Read perspective →</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
         {[...groups.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([letter, pages]) => (
           <section key={letter} className="mb-14" aria-labelledby={`letter-${letter}`}>
             <h2 id={`letter-${letter}`} className="border-b border-mist pb-3 font-heading text-3xl font-bold text-navy">{letter}</h2>
