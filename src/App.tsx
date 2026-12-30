@@ -16,6 +16,9 @@ import { ResourcesPage } from "./pages/ResourcesPage";
 import { ServiceAreasPage } from "./pages/ServiceAreasPage";
 import { ServicesPage } from "./pages/ServicesPage";
 
+const CustomerStoryPage = lazy(() =>
+  import("./pages/CustomerStoryPage").then((module) => ({ default: module.CustomerStoryPage })),
+);
 const RankingPage = lazy(() =>
   import("./pages/RankingPage").then((module) => ({ default: module.RankingPage })),
 );
@@ -46,6 +49,7 @@ function App() {
           <Route path="about" element={<AboutPage />} />
           <Route path="resources" element={<ResourcesPage />} />
           <Route path="resources/library" element={<ResourceLibraryPage />} />
+          <Route path="resources/customer-stories/:slug" element={<CustomerStoryPage />} />
           <Route path="resources/topics/:topic" element={<ResourceTopicPage />} />
           <Route path="resources/:slug" element={<ResourceArticlePage />} />
           <Route path="contact" element={<ContactPage />} />

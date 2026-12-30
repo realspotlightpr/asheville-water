@@ -275,6 +275,25 @@ const resourceTopicRoutes = {
 };
 Object.assign(routes, resourceTopicRoutes);
 
+const customerStories = JSON.parse(fs.readFileSync(path.join(root, "src/data/customerStories.json"), "utf8"));
+const customerStoryRoutes = new Map();
+for (const story of customerStories) {
+  const route = `/resources/customer-stories/${story.slug}`;
+  if (routes[route]) throw new Error("Duplicate customer story route: " + route);
+  customerStoryRoutes.set(route, story.published);
+  const sourceLinks = [{ href: story.review.url, label: "Read public reviews on Google Maps" }];
+  routes[route] = {
+    title: story.title, description: story.description, heading: story.heading, intro: story.description,
+    sections: [
+      { heading: "What a homeowner reported", paragraphs: [story.review.summary, story.review.attribution + ". Individual experience; results vary with water chemistry, system configuration, and upkeep."], links: sourceLinks },
+      ...story.sections,
+      { heading: "Keep learning", paragraphs: [], links: [...story.related, ...story.sources] },
+    ],
+    links: [{ href: "/resources/library/", label: "Complete guide library" }, { href: "/contact/", label: "Request a consultation" }, { href: "tel:+18285510885", label: "Call (828) 551-0885" }],
+  };
+}
+routes["/resources/library"].sections = [{ heading: "Customer perspectives", paragraphs: ["Real homeowner feedback and helpful questions to consider when planning water treatment."], links: customerStories.map(story => ({ href: `/resources/customer-stories/${story.slug}/`, label: story.heading })) }];
+
 // Publish the reviewed ranking-page batch from versioned Markdown sources.
 // The service-area hub is already represented above, so it is not duplicated.
 const rankingContentDir = path.join(root, "src/content/ranking-pages");
@@ -416,9 +435,9 @@ const sitemapUrls = [...new Set(Object.keys(routes))]
   .map((route) => {
     const priority = routePriorities[route] ?? (route.startsWith("/service-areas/") ? "0.8" : "0.7");
     const sitemapPath = route === "/" ? "/" : `${route.replace(/\/$/, "")}/`;
-    const lastModified = (route === "/badges" || route === filtrationRoute || filtrationLinkSources.includes(route)) ? "2026-11-25" : Object.hasOwn(novemberGuideLinks, route)
+    const lastModified = customerStoryRoutes.get(route) ?? (route === "/resources/library" ? "2026-12-30" : (route === "/badges" || route === filtrationRoute || filtrationLinkSources.includes(route)) ? "2026-11-25" : Object.hasOwn(novemberGuideLinks, route)
       ? "2026-11-25"
-      : updatedRoutes.has(route) ? refreshedOn : defaultLastModified;
+      : updatedRoutes.has(route) ? refreshedOn : defaultLastModified);
     return `  <url><loc>https://avlwaterspecialists.com${sitemapPath}</loc><lastmod>${lastModified}</lastmod><priority>${priority}</priority></url>`;
   })
   .join("\n");
